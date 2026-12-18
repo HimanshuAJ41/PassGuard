@@ -1,0 +1,1887 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#060b14">
+  {% if error %}
+  <meta name="description" content="PassGuard error page. Return to the local-first password analyzer.">
+  <meta name="robots" content="noindex">
+  {% else %}
+  <meta name="description" content="PassGuard is a privacy-first cyber security awareness platform. Analyze password strength locally, check breach exposure with k-Anonymity, generate strong passwords and passphrases, save them in an encrypted browser-local vault, and explore a local audit dashboard.">
+  {% endif %}
+  <meta property="og:title" content="PassGuard · Cyber Security Awareness">
+  <meta property="og:description" content="Test your password strength, check breach exposure privately, generate strong credentials, and keep saved passwords encrypted in your browser.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>{% if error %}PassGuard · {{ error.code }} {{ error.title }}{% else %}PassGuard · Test, fix, and understand your passwords{% endif %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='img/favicon.svg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- Inline SVG symbol sprite: no external icon dependency, CSP friendly. -->
+  <svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/><path d="M12 14v2"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8"/><path d="M17 6l2 2"/><path d="M15 8l2 2"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 6.2A10.9 10.9 0 0112 6c6.5 0 10 6 10 6a18.5 18.5 0 01-3 3.6"/><path d="M6.3 6.3C3.5 8.1 2 12 2 12s3.5 6 10 6c1.6 0 3-.4 4.2-1"/><path d="M9.9 9.9a3 3 0 004.2 4.2"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l9.5 17H2.5L12 3z"/><path d="M12 9v5"/><path d="M12 17.5v.1"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 6.3"/><path d="M20 5v6h-6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l2.5-7 5 14 2.5-7h4"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16"/><path d="M14 6l6 6-6 6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-fingerprint" viewBox="0 0 24 24"><path d="M12 11v4a8 8 0 01-2 5"/><path d="M8 7.5A6 6 0 0118 12v2a10 10 0 01-1 4.5"/><path d="M5 12a7 7 0 011-3.7"/><path d="M4.5 16.5A10 10 0 016 13"/><path d="M15 12a3 3 0 00-6 0v3a12 12 0 01-1 5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 007 0l2-2a5 5 0 00-7-7l-1 1"/><path d="M14 11a5 5 0 00-7 0l-2 2a5 5 0 007 7l1-1"/></symbol>
+    <symbol id="i-repeat" viewBox="0 0 24 24"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 013-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 01-3 3H3"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4h6a3 3 0 013 3v13a2.5 2.5 0 00-2.5-2.5H4V4z"/><path d="M20 4h-6a3 3 0 00-3 3v13a2.5 2.5 0 012.5-2.5H20V4z"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.5 3.8 5.6 3.8 9S14.5 18.5 12 21c-2.5-2.5-3.8-5.6-3.8-9S9.5 5.5 12 3z"/></symbol>
+    <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6l7-3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3"/><path d="M13 15h4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8v.1"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
+  </svg>
+
+  <div class="page-glow" aria-hidden="true"></div>
+  <div class="grid-overlay" aria-hidden="true"></div>
+
+  <header class="site-header" id="site-header">
+    <div class="container nav-shell">
+      <a class="brand" href="#/analyzer" aria-label="PassGuard home">
+        <span class="brand-mark">
+          <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+        </span>
+        <span class="brand-name">Pass<span>Guard</span></span>
+        <span class="brand-version">v{{ app_version }}</span>
+      </a>
+
+      <button class="nav-toggle" id="nav-toggle" type="button"
+              aria-controls="primary-nav" aria-expanded="false">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+        <span class="sr-only">Toggle navigation</span>
+      </button>
+
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+        <a href="#/analyzer" class="nav-link{% if not error %} is-active{% endif %}"
+           data-route-link="analyzer"{% if not error %} aria-current="page"{% endif %}>
+          Analyzer
+        </a>
+        <a href="#/generator" class="nav-link" data-route-link="generator">Generator</a>
+        <a href="#/vault" class="nav-link" data-route-link="vault">Vault</a>
+        <a href="#/awareness" class="nav-link" data-route-link="awareness">Awareness Hub</a>
+        <a href="#/dashboard" class="nav-link" data-route-link="dashboard">Dashboard</a>
+        <a href="#/analyzer#analyzer" class="btn btn-sm btn-primary nav-cta">
+          <span>Audit a password</span>
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    {% if error %}
+    <!-- ====================================================================
+         ERROR PAGE (rendered by 404 / 405 / 413 / 500 handlers)
+         ==================================================================== -->
+    <section class="error-page">
+      <div class="container">
+        <div class="panel error-panel">
+          <div class="error-icon">
+            <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+          </div>
+          <span class="eyebrow mono">Error / {{ error.code }}</span>
+          <h1>{{ error.title }}</h1>
+          <p>{{ error.message }}</p>
+          <div class="error-actions">
+            <a class="btn btn-primary" href="#/analyzer">
+              <svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg>
+              Back to PassGuard
+            </a>
+            <a class="btn btn-ghost" href="#/dashboard">Open dashboard</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    {% else %}
+    <div id="app" class="app-shell">
+
+      <!-- ==================================================================
+           VIEW: ANALYZER (default route #/analyzer)
+           ================================================================== -->
+      <section class="view" id="view-analyzer" data-view="analyzer" aria-label="Password analyzer">
+        <!-- HERO -->
+        <section class="hero">
+          <div class="container hero-grid">
+            <div class="hero-copy">
+              <span class="eyebrow"><span class="pulse-dot"></span> Cyber security awareness platform</span>
+              <h1>Your password is <span class="text-gradient">weaker</span> than you think.</h1>
+              <p class="lede">
+                Attackers don't guess one password at a time. They run billions of guesses per second,
+                replay breached credentials, and exploit the patterns humans repeat. PassGuard shows you
+                exactly where you stand — then helps you fix it.
+              </p>
+              <div class="hero-actions">
+                <a class="btn btn-primary btn-lg" href="#/analyzer#analyzer">
+                  <svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg>
+                  Test your password
+                </a>
+                <a class="btn btn-ghost btn-lg" href="#/generator">
+                  Generate a strong one
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                </a>
+              </div>
+              <ul class="trust-list">
+                <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-lock"/></svg> 100% local analysis</li>
+                <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield-check"/></svg> k-Anonymity breach check</li>
+                <li><svg class="icon icon-sm" aria-hidden="true"><use href="#i-database"/></svg> Metadata-only logs in this browser</li>
+              </ul>
+            </div>
+
+            <div class="hero-visual">
+              <div class="intel-card">
+                <div class="intel-card-head">
+                  <span class="intel-live"><span class="status-dot"></span> Browser-local activity</span>
+                  <span class="mono intel-version">/local</span>
+                </div>
+
+                <div class="intel-orbit" aria-hidden="true">
+                  <div class="orbit-ring orbit-ring-outer"></div>
+                  <div class="orbit-ring orbit-ring-inner"></div>
+                  <div class="orbit-shield">
+                    <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+                  </div>
+                  <span class="orbit-node orbit-node-a"></span>
+                  <span class="orbit-node orbit-node-b"></span>
+                  <span class="orbit-node orbit-node-c"></span>
+                  <div class="orbit-scan"></div>
+                </div>
+
+                <div class="intel-stats">
+                  <div class="intel-stat">
+                    <strong id="hero-total" class="mono">0</strong>
+                    <span>audits logged</span>
+                  </div>
+                  <div class="intel-stat">
+                    <strong id="hero-weak-pct" class="mono">0.0%</strong>
+                    <span>rated weak</span>
+                  </div>
+                  <div class="intel-stat">
+                    <strong id="hero-breached" class="mono">0</strong>
+                    <span>breach matches</span>
+                  </div>
+                </div>
+
+                <div class="intel-terminal" aria-hidden="true">
+                  <div class="terminal-line"><span class="terminal-prompt">$</span> passguard --verify --anonymize</div>
+                  <div class="terminal-line terminal-muted">[ok] raw password never transmitted</div>
+                  <div class="terminal-line terminal-muted">[ok] audit metadata only · browser-local</div>
+                  <div class="terminal-line terminal-accent">[local] dashboard records: <span id="hero-live-count">0</span></div>
+                </div>
+
+                <a class="intel-foot" href="#/dashboard">
+                  Open the local activity dashboard
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="container">
+            <div class="capability-bar">
+              <div class="capability"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg><span><strong>Real-time engine</strong>Entropy, patterns, and crack time on every keystroke</span></div>
+              <div class="capability"><svg class="icon" aria-hidden="true"><use href="#i-fingerprint"/></svg><span><strong>Private by design</strong>SHA-1 happens in your browser, not on our server</span></div>
+              <div class="capability"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg><span><strong>Cryptographic RNG</strong>Passwords and passphrases from <code>crypto.getRandomValues</code></span></div>
+              <div class="capability"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg><span><strong>Browser-local analytics</strong>A metadata-only activity log you can inspect and clear</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ANALYZER -->
+        <section class="section" id="analyzer">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <span class="eyebrow">01 / Analyze</span>
+                <h2>Stress-test your password.</h2>
+                <p>Type a password and watch the engine work. Every check runs locally in your browser.</p>
+              </div>
+              <div class="section-note">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-lock"/></svg>
+                <span>Local-first. No page reloads. No password logging.</span>
+              </div>
+            </div>
+
+            <div class="analyzer-grid">
+              <div class="panel analyzer-panel">
+                <div class="panel-head">
+                  <div>
+                    <h3>Password analyzer</h3>
+                    <p>Entropy, pattern detection, and an actionable hardening plan.</p>
+                  </div>
+                  <span class="chip chip-live"><span class="status-dot"></span> Real-time</span>
+                </div>
+
+                <div class="password-field-wrap">
+                  <label class="sr-only" for="password-input">Password to analyze</label>
+                  <div class="password-field">
+                    <span class="field-icon" aria-hidden="true">
+                      <svg class="icon" aria-hidden="true"><use href="#i-key"/></svg>
+                    </span>
+                    <input id="password-input" name="password" type="password"
+                           maxlength="256" autocomplete="new-password" autocapitalize="off"
+                           spellcheck="false" enterkeyhint="done"
+                           placeholder="Type or paste a password…"
+                           aria-describedby="password-field-meta">
+                    <button class="icon-btn" id="toggle-visibility" type="button"
+                            aria-label="Show password" aria-pressed="false" title="Show / hide password">
+                      <svg class="icon" aria-hidden="true"><use id="visibility-icon" href="#i-eye"/></svg>
+                    </button>
+                    <button class="icon-btn" id="clear-password" type="button"
+                            aria-label="Clear password" title="Clear">
+                      <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+                    </button>
+                  </div>
+                  <div class="field-meta" id="password-field-meta">
+                    <span id="char-count" class="mono">0 characters</span>
+                    <span class="field-hint">
+                      <svg class="icon icon-xs" aria-hidden="true"><use href="#i-lock"/></svg>
+                      Never sent to our server
+                    </span>
+                  </div>
+                  <div class="sample-row">
+                    <span class="sample-label">Try a sample:</span>
+                    <button class="sample-chip" type="button" data-example="qwerty123">weak pattern</button>
+                    <button class="sample-chip" type="button" data-example="correct-horse-battery-staple-agate-fjord">passphrase</button>
+                    <button class="sample-chip" type="button" data-example="🔐😀Café2026">unicode + emoji</button>
+                  </div>
+                </div>
+
+                <div class="strength-block" id="strength-block" data-rating="empty">
+                  <div class="strength-top">
+                    <div class="strength-heading">
+                      <span class="metric-label">Strength score</span>
+                      <strong id="strength-label" aria-live="polite">Awaiting input</strong>
+                    </div>
+                    <span class="strength-score"><strong id="strength-score">0</strong><span>/100</span></span>
+                  </div>
+                  <div class="strength-track" id="strength-track" role="progressbar"
+                       aria-label="Password strength" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                    <div class="strength-fill" id="strength-fill"></div>
+                    <div class="strength-ticks" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                  </div>
+                  <div class="strength-scale" aria-hidden="true">
+                    <span data-tier="very-weak">Very Weak</span>
+                    <span data-tier="weak">Weak</span>
+                    <span data-tier="fair">Fair</span>
+                    <span data-tier="strong">Strong</span>
+                    <span data-tier="very-strong">Very Strong</span>
+                  </div>
+                </div>
+
+                <div class="metrics-grid">
+                  <div class="metric-card">
+                    <div class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg></div>
+                    <span class="metric-label">Shannon entropy</span>
+                    <strong id="entropy-value">—</strong>
+                    <span class="metric-sub" id="entropy-sub">bits</span>
+                  </div>
+                  <div class="metric-card">
+                    <div class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg></div>
+                    <span class="metric-label">Est. time to crack</span>
+                    <strong id="cracktime-value">—</strong>
+                    <span class="metric-sub" id="cracktime-sub">100B guesses/sec</span>
+                  </div>
+                  <div class="metric-card">
+                    <div class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></div>
+                    <span class="metric-label">Length</span>
+                    <strong id="length-value">0</strong>
+                    <span class="metric-sub" id="length-sub">characters</span>
+                  </div>
+                </div>
+
+                <div class="analyzer-lower">
+                  <div class="checklist-panel">
+                    <div class="mini-head">
+                      <h4>Hardening checklist</h4>
+                      <span class="mono" id="checklist-count">0 / 0</span>
+                    </div>
+                    <ul class="checklist" id="checklist">
+                      <li class="empty-note">Enter a password to see targeted recommendations.</li>
+                    </ul>
+                  </div>
+
+                  <div class="pattern-panel">
+                    <div class="mini-head">
+                      <h4>Pattern alerts</h4>
+                      <span class="chip chip-muted" id="pattern-count">None</span>
+                    </div>
+                    <ul class="pattern-list" id="pattern-alerts">
+                      <li class="empty-note">No weak patterns detected yet.</li>
+                    </ul>
+                    <div class="audit-save">
+                      <button class="btn btn-primary btn-block" id="save-vault-btn" type="button" disabled>
+                        <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+                        <span>Save to vault</span>
+                      </button>
+                      <button class="btn btn-secondary btn-block" id="save-audit-btn" type="button" disabled>
+                        <svg class="icon" aria-hidden="true"><use href="#i-database"/></svg>
+                        <span>Log audit locally</span>
+                      </button>
+                      <p>
+                        “Save to vault” encrypts the password in this browser with your master password.
+                        “Log audit locally” keeps only rating, entropy, length, and breach status in
+                        this browser’s local activity — never the password or its hash.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <aside class="analyzer-side" aria-label="Breach exposure and security snapshot">
+                <div class="panel breach-panel" id="breach-panel" data-state="idle">
+                  <div class="panel-head compact">
+                    <div class="icon-badge"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg></div>
+                    <div>
+                      <h3>Breach exposure</h3>
+                      <p>Have I Been Pwned · k-Anonymity</p>
+                    </div>
+                  </div>
+
+                  <div class="breach-visual">
+                    <div class="breach-icon" id="breach-icon">
+                      <svg class="icon" aria-hidden="true"><use id="breach-icon-use" href="#i-shield"/></svg>
+                      <span class="breach-spinner" aria-hidden="true"></span>
+                    </div>
+                    <strong id="breach-title" aria-live="polite">Not checked yet</strong>
+                    <p id="breach-message">Type a password to check it against known breach corpora.</p>
+                  </div>
+
+                  <div class="breach-count-wrap" id="breach-count-wrap" hidden>
+                    <span>Times exposed</span>
+                    <strong id="breach-count">0</strong>
+                  </div>
+
+                  <button class="btn btn-ghost btn-sm btn-block" id="breach-retry" type="button" hidden>
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg>
+                    Recheck breaches
+                  </button>
+
+                  <div class="privacy-note">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-lock"/></svg>
+                    <p>Your password never leaves this device. Only the first 5 characters of its SHA-1 hash are sent to the breach service.</p>
+                  </div>
+                </div>
+
+                <div class="panel insight-panel">
+                  <div class="mini-head">
+                    <h4>Security snapshot</h4>
+                    <span class="chip chip-muted" id="snapshot-chip">Idle</span>
+                  </div>
+                  <dl class="snapshot-list">
+                    <div><dt>Character pool</dt><dd id="pool-value">—</dd></div>
+                    <div><dt>Unique characters</dt><dd id="unique-value">—</dd></div>
+                    <div><dt>Classes used</dt><dd id="classes-value">—</dd></div>
+                    <div><dt>Passphrase mode</dt><dd id="passphrase-value">—</dd></div>
+                  </dl>
+                  <div class="insight-tip">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-sparkles"/></svg>
+                    <p id="insight-tip-text">Tip: length beats complexity. A 16-character passphrase is often stronger — and easier to remember — than a short jumble of symbols.</p>
+                  </div>
+                </div>
+
+                <div class="panel mini-awareness">
+                  <span class="eyebrow">Threat brief</span>
+                  <h3>Same password, many doors.</h3>
+                  <p>Credential stuffing turns one breach into hundreds of account takeovers. Unique passwords break the chain.</p>
+                  <a class="text-link" href="#/awareness#attacks">
+                    Read the attack guide
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                  </a>
+                </div>
+              </aside>
+            </div>
+          </div>
+        </section>
+
+        <!-- LANDING PRIVACY MODEL (id differs from the Awareness Hub #privacy section) -->
+        <section class="section" id="privacy-model">
+          <div class="container">
+            <div class="privacy-grid">
+              <div class="privacy-copy">
+                <span class="eyebrow">03 / Privacy model</span>
+                <h2>Your secrets stay yours.</h2>
+                <p>
+                  Most password tools ask you to trust their server. PassGuard is built so it doesn't need
+                  that trust: the analysis engine runs in your browser, the activity log lives only in this
+                  browser, and saved passwords are encrypted locally before anything is stored.
+                </p>
+                <a class="text-link" href="#/awareness#privacy">
+                  Read the full privacy model
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                </a>
+              </div>
+
+              <div class="privacy-steps">
+                <div class="privacy-step">
+                  <span class="step-number mono">01</span>
+                  <div class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg></div>
+                  <h3>Local analysis</h3>
+                  <p>Entropy, dictionary checks, pattern detection, and scoring all execute in JavaScript on your device.</p>
+                </div>
+                <div class="privacy-step">
+                  <span class="step-number mono">02</span>
+                  <div class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-fingerprint"/></svg></div>
+                  <h3>k-Anonymity lookup</h3>
+                  <p>SHA-1 is computed locally. Only a 5-character hash prefix is queried; the matching suffix is compared on-device.</p>
+                </div>
+                <div class="privacy-step">
+                  <span class="step-number mono">03</span>
+                  <div class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-database"/></svg></div>
+                  <h3>Metadata-only logs</h3>
+                  <p>When you choose to log an audit, only rating, entropy, length, and breach status are kept in this browser's storage.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- AWARENESS TEASER -->
+        <section class="section section-cta">
+          <div class="container">
+            <div class="cta-band">
+              <div class="cta-copy">
+                <span class="eyebrow">Keep learning</span>
+                <h2>Know the attack. Break the pattern.</h2>
+                <p>Brute force, dictionary attacks, credential stuffing, and phishing all exploit predictable human behavior. Learn the playbook and the defenses that actually work.</p>
+              </div>
+              <div class="cta-actions">
+                <a class="btn btn-primary btn-lg" href="#/awareness">
+                  <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>
+                  Enter the Awareness Hub
+                </a>
+                <a class="btn btn-ghost btn-lg" href="#/dashboard">
+                  <svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>
+                  View the dashboard
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ==================================================================
+           VIEW: GENERATOR (#/generator)
+           ================================================================== -->
+      <section class="view" id="view-generator" data-view="generator" aria-label="Password generator" hidden>
+        <section class="page-hero">
+          <div class="container">
+            <div class="page-hero-grid">
+              <div>
+                <span class="eyebrow"><span class="pulse-dot"></span> 02 / Generate</span>
+                <h1>Build a secret <span class="text-gradient">worth keeping.</span></h1>
+                <p class="lede">
+                  Cryptographically random, fully local, and guaranteed to include every category you
+                  select. Generate a password or passphrase, then save it to your encrypted vault if you choose.
+                </p>
+              </div>
+              <div class="page-hero-actions">
+                <a class="btn btn-ghost" href="#/vault">
+                  <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+                  Open vault
+                </a>
+                <a class="btn btn-ghost" href="#/analyzer#analyzer">
+                  <svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg>
+                  Open analyzer
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section view-section-tight">
+          <div class="container">
+            <div class="panel generator-panel">
+              <div class="generator-tabs" role="tablist" aria-label="Generator mode">
+                <button class="gen-tab is-active" id="tab-random" type="button" role="tab"
+                        aria-selected="true" aria-controls="panel-random" tabindex="0">
+                  <svg class="icon" aria-hidden="true"><use href="#i-key"/></svg>
+                  Random password
+                </button>
+                <button class="gen-tab" id="tab-passphrase" type="button" role="tab"
+                        aria-selected="false" aria-controls="panel-passphrase" tabindex="-1">
+                  <svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>
+                  Memorable passphrase
+                </button>
+                <span class="gen-tab-hint" id="gen-tab-hint">Balanced length and complexity</span>
+              </div>
+
+              <div class="generator-body">
+                <div class="generator-settings">
+                  <!-- MODE A: RANDOM PASSWORD -->
+                  <div id="panel-random" role="tabpanel" aria-labelledby="tab-random">
+                    <div class="setting-block">
+                      <div class="setting-head">
+                        <label for="gen-length">Password length</label>
+                        <output class="slider-value mono" id="gen-length-value">20</output>
+                      </div>
+                      <input class="range" id="gen-length" type="range" min="8" max="64" step="1" value="20"
+                             aria-describedby="gen-length-hint">
+                      <div class="range-scale" aria-hidden="true"><span>8</span><span>24</span><span>40</span><span>64</span></div>
+                      <p class="setting-hint" id="gen-length-hint">16+ characters is the recommended minimum for high-value accounts.</p>
+                    </div>
+
+                    <div class="setting-block">
+                      <span class="setting-title">Character categories</span>
+                      <div class="switch-grid">
+                        <label class="switch-row">
+                          <span class="switch-copy"><span class="switch-title">Uppercase</span><span class="switch-desc">A–Z</span></span>
+                          <span class="switch"><input type="checkbox" id="opt-uppercase" checked><span class="switch-track"></span></span>
+                        </label>
+                        <label class="switch-row">
+                          <span class="switch-copy"><span class="switch-title">Lowercase</span><span class="switch-desc">a–z</span></span>
+                          <span class="switch"><input type="checkbox" id="opt-lowercase" checked><span class="switch-track"></span></span>
+                        </label>
+                        <label class="switch-row">
+                          <span class="switch-copy"><span class="switch-title">Numbers</span><span class="switch-desc">0–9</span></span>
+                          <span class="switch"><input type="checkbox" id="opt-numbers" checked><span class="switch-track"></span></span>
+                        </label>
+                        <label class="switch-row">
+                          <span class="switch-copy"><span class="switch-title">Symbols</span><span class="switch-desc">! @ # $</span></span>
+                          <span class="switch"><input type="checkbox" id="opt-symbols" checked><span class="switch-track"></span></span>
+                        </label>
+                      </div>
+                      <p class="setting-error" id="gen-category-error" role="alert" hidden>
+                        Select at least one character category.
+                      </p>
+                    </div>
+
+                    <div class="setting-block">
+                      <label class="switch-row switch-row-wide">
+                        <span class="switch-copy">
+                          <span class="switch-title">Exclude ambiguous characters</span>
+                          <span class="switch-desc">Removes <code>0 O l 1 I</code> to prevent transcription mistakes</span>
+                        </span>
+                        <span class="switch"><input type="checkbox" id="opt-exclude-ambiguous"><span class="switch-track"></span></span>
+                      </label>
+                    </div>
+
+                    <div class="guarantee-note">
+                      <svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield-check"/></svg>
+                      <span>Guaranteed: at least one character from every selected category.</span>
+                    </div>
+                  </div>
+
+                  <!-- MODE B: PASSPHRASE -->
+                  <div id="panel-passphrase" role="tabpanel" aria-labelledby="tab-passphrase" hidden>
+                    <div class="setting-block">
+                      <div class="setting-head">
+                        <label for="phrase-words">Word count</label>
+                        <output class="slider-value mono" id="phrase-words-value">6 words</output>
+                      </div>
+                      <input class="range" id="phrase-words" type="range" min="3" max="8" step="1" value="6"
+                             aria-describedby="phrase-words-hint">
+                      <div class="range-scale" aria-hidden="true"><span>3</span><span>5</span><span>6</span><span>8</span></div>
+                      <p class="setting-hint" id="phrase-words-hint">Each random word adds 9 bits of entropy from the bundled 512-word pool.</p>
+                    </div>
+
+                    <div class="setting-block">
+                      <span class="setting-title" id="separator-label">Separator</span>
+                      <div class="segmented" role="radiogroup" aria-labelledby="separator-label">
+                        <label class="segment"><input type="radio" name="separator" value="-" checked><span>Hyphen -</span></label>
+                        <label class="segment"><input type="radio" name="separator" value="_"><span>Underscore _</span></label>
+                        <label class="segment"><input type="radio" name="separator" value="."><span>Dot .</span></label>
+                        <label class="segment"><input type="radio" name="separator" value=" "><span>Space</span></label>
+                      </div>
+                    </div>
+
+                    <div class="setting-block">
+                      <span class="setting-title">Extras</span>
+                      <div class="switch-grid">
+                        <label class="switch-row">
+                          <span class="switch-copy"><span class="switch-title">Capitalize words</span><span class="switch-desc">Correct-Horse-Battery</span></span>
+                          <span class="switch"><input type="checkbox" id="opt-capitalize" checked><span class="switch-track"></span></span>
+                        </label>
+                        <label class="switch-row">
+                          <span class="switch-copy"><span class="switch-title">Append a number</span><span class="switch-desc">…-Staple-92</span></span>
+                          <span class="switch"><input type="checkbox" id="opt-append-number" checked><span class="switch-track"></span></span>
+                        </label>
+                        <label class="switch-row">
+                          <span class="switch-copy"><span class="switch-title">Append a symbol</span><span class="switch-desc">…-92!</span></span>
+                          <span class="switch"><input type="checkbox" id="opt-append-symbol" checked><span class="switch-track"></span></span>
+                        </label>
+                      </div>
+                    </div>
+
+                    <div class="guarantee-note">
+                      <svg class="icon icon-sm" aria-hidden="true"><use href="#i-layers"/></svg>
+                      <span>Words are chosen uniformly at random from a curated 512-word pool.</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="generator-output">
+                  <div class="output-head">
+                    <span class="eyebrow">Generated secret</span>
+                    <span class="chip chip-entropy" id="gen-entropy">— bits</span>
+                  </div>
+
+                  <div class="generated-value-wrap">
+                    <output class="generated-value" id="generated-value" aria-live="polite">
+                      Choose your options and generate a secret.
+                    </output>
+                    <span class="generated-cursor" aria-hidden="true"></span>
+                  </div>
+
+                  <div class="output-actions">
+                    <button class="btn btn-primary" id="generate-btn" type="button">
+                      <svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>
+                      Generate
+                    </button>
+                    <button class="btn btn-secondary" id="copy-btn" type="button" disabled>
+                      <svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg>
+                      <span id="copy-btn-label">Copy</span>
+                    </button>
+                    <button class="btn btn-secondary" id="save-generated-vault-btn" type="button" disabled>
+                      <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+                      <span>Save to vault</span>
+                    </button>
+                    <button class="btn btn-ghost" id="analyze-generated-btn" type="button" disabled>
+                      <svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg>
+                      Analyze this password
+                    </button>
+                  </div>
+
+                  <div class="gen-note">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-info"/></svg>
+                    <span>Generated locally with <code>crypto.getRandomValues</code>. Nothing is transmitted; save it to your encrypted vault only if you choose.</span>
+                  </div>
+
+                  <div class="gen-recommendation" id="gen-recommendation">
+                    <span class="status-dot"></span>
+                    <span id="gen-recommendation-text">At least one character from every selected category is guaranteed.</span>
+                  </div>
+
+                  <div class="gen-visual" aria-hidden="true">
+                    <span></span><span></span><span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span><span></span><span></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ==================================================================
+           VIEW: VAULT (#/vault)
+           ================================================================== -->
+      <section class="view" id="view-vault" data-view="vault" aria-label="Encrypted browser vault" hidden>
+        <section class="page-hero vault-hero">
+          <div class="container">
+            <div class="page-hero-grid vault-hero-grid">
+              <div>
+                <span class="eyebrow"><span class="pulse-dot"></span> 03 / Encrypted vault</span>
+                <h1>A vault that <span class="text-gradient">never leaves this browser.</span></h1>
+                <p class="lede">
+                  Save generated or analyzed passwords in an encrypted local vault. Your master password
+                  derives an AES-256-GCM key in this tab; only ciphertext is written to browser storage.
+                </p>
+                <div class="vault-hero-tags">
+                  <span class="chip" id="vault-hero-chip">Browser-local</span>
+                  <span class="chip chip-muted">PBKDF2-SHA256 · 310,000 iterations</span>
+                  <span class="chip chip-muted">AES-256-GCM</span>
+                </div>
+              </div>
+
+              <aside class="panel vault-hero-card" aria-label="Vault privacy facts">
+                <div class="intel-card-head">
+                  <span class="intel-live"><span class="status-dot"></span> Vault privacy facts</span>
+                  <span class="mono intel-version">/local</span>
+                </div>
+                <ul class="vault-fact-list">
+                  <li>
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-lock"/></svg>
+                    <div><strong>Encrypted before storage</strong><span>Only AES-256-GCM ciphertext and its salt/IV reach localStorage.</span></div>
+                  </li>
+                  <li>
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-key"/></svg>
+                    <div><strong>Master password never stored</strong><span>It is never written to disk, sent to the server, or recoverable.</span></div>
+                  </li>
+                  <li>
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg>
+                    <div><strong>Locks when you leave</strong><span>Decrypted entries and the derived key are cleared on navigation, lock, or tab close.</span></div>
+                  </li>
+                </ul>
+              </aside>
+            </div>
+
+            <div class="vault-pending-note" id="vault-pending-note" hidden>
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#i-key"/></svg>
+              <p id="vault-pending-text">A password is waiting to be saved.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section view-section-tight">
+          <div class="container vault-container">
+            <!-- Browser cannot use Web Crypto or localStorage -->
+            <div class="panel vault-panel" id="vault-unsupported" hidden>
+              <div class="vault-lock-visual">
+                <div class="vault-lock-icon vault-lock-icon-warn">
+                  <svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>
+                </div>
+                <h2>The encrypted vault is unavailable</h2>
+                <p>
+                  This browser does not expose Web Crypto (<code>crypto.subtle</code>) or localStorage,
+                  so PassGuard cannot encrypt or save passwords here. Analysis and generation still
+                  work entirely on this device.
+                </p>
+              </div>
+            </div>
+
+            <!-- FIRST RUN: create the vault -->
+            <div class="panel vault-panel" id="vault-setup" hidden>
+              <div class="vault-panel-head">
+                <div class="icon-badge"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></div>
+                <div>
+                  <h2>Create your browser-local vault</h2>
+                  <p>Choose a master password to derive the encryption key. It is never stored or sent anywhere.</p>
+                </div>
+              </div>
+
+              <form class="vault-form" id="vault-setup-form" novalidate>
+                <div class="vault-field">
+                  <label for="vault-master">Master password</label>
+                  <div class="password-field vault-password-field">
+                    <span class="field-icon" aria-hidden="true">
+                      <svg class="icon" aria-hidden="true"><use href="#i-key"/></svg>
+                    </span>
+                    <input id="vault-master" name="vault-master" type="password" minlength="8"
+                           autocomplete="new-password" autocapitalize="off" spellcheck="false"
+                           placeholder="At least 8 characters — a long passphrase is best"
+                           aria-describedby="vault-master-hint">
+                    <button class="icon-btn" id="vault-master-toggle" type="button"
+                            data-toggle-password="vault-master" aria-label="Show password" aria-pressed="false"
+                            title="Show / hide master password">
+                      <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+                    </button>
+                  </div>
+                  <p class="vault-field-hint" id="vault-master-hint">
+                    Use a long passphrase you don’t use anywhere else. It is never stored, so it
+                    cannot be reset or recovered if you forget it.
+                  </p>
+                </div>
+
+                <div class="vault-field">
+                  <label for="vault-master-confirm">Confirm master password</label>
+                  <div class="password-field vault-password-field">
+                    <span class="field-icon" aria-hidden="true">
+                      <svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg>
+                    </span>
+                    <input id="vault-master-confirm" name="vault-master-confirm" type="password" minlength="8"
+                           autocomplete="new-password" autocapitalize="off" spellcheck="false"
+                           placeholder="Type the same master password again">
+                    <button class="icon-btn" id="vault-master-confirm-toggle" type="button"
+                            data-toggle-password="vault-master-confirm" aria-label="Show password" aria-pressed="false"
+                            title="Show / hide confirmation">
+                      <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <p class="vault-error" id="vault-setup-error" role="alert" hidden></p>
+
+                <div class="vault-form-actions">
+                  <button class="btn btn-primary" id="vault-create-btn" type="submit">
+                    <svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg>
+                    Create encrypted vault
+                  </button>
+                </div>
+              </form>
+
+              <div class="vault-callout">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-info"/></svg>
+                <p>
+                  The vault lives only in this browser profile on this device. It is not synced to
+                  Chrome or Google Password Manager, other browsers, or our server, and it is lost if
+                  you clear site data. This is a focused local tool, not a replacement for a full
+                  password manager with encrypted backup and sync.
+                </p>
+              </div>
+            </div>
+
+            <!-- LOCKED / CORRUPT -->
+            <div class="panel vault-panel" id="vault-locked" hidden>
+              <div class="vault-lock-visual">
+                <div class="vault-lock-icon">
+                  <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+                </div>
+                <h2>Unlock your vault</h2>
+                <p>
+                  Enter your master password to decrypt saved passwords in this tab. The key and
+                  decrypted entries are cleared again when you leave the vault or lock it.
+                </p>
+              </div>
+
+              <form class="vault-form vault-form-narrow" id="vault-unlock-form" novalidate>
+                <div class="vault-field">
+                  <label for="vault-unlock-password">Master password</label>
+                  <div class="password-field vault-password-field">
+                    <span class="field-icon" aria-hidden="true">
+                      <svg class="icon" aria-hidden="true"><use href="#i-key"/></svg>
+                    </span>
+                    <input id="vault-unlock-password" name="vault-unlock-password" type="password"
+                           autocomplete="current-password" autocapitalize="off" spellcheck="false"
+                           placeholder="Enter your master password">
+                    <button class="icon-btn" id="vault-unlock-toggle" type="button"
+                            data-toggle-password="vault-unlock-password" aria-label="Show password" aria-pressed="false"
+                            title="Show / hide master password">
+                      <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <p class="vault-error" id="vault-unlock-error" role="alert" hidden></p>
+
+                <button class="btn btn-primary btn-block" id="vault-unlock-btn" type="submit">
+                  <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+                  Unlock vault
+                </button>
+              </form>
+
+              <div class="vault-danger-zone">
+                <div>
+                  <strong>Forgot your master password?</strong>
+                  <p>
+                    It is never stored, so it cannot be reset. You can erase the encrypted vault and
+                    start over, but the saved passwords inside cannot be recovered.
+                  </p>
+                </div>
+                <button class="btn btn-ghost vault-danger-btn" id="vault-reset-btn" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>
+                  Erase vault
+                </button>
+              </div>
+            </div>
+
+            <!-- UNLOCKED -->
+            <div class="panel vault-panel vault-panel-unlocked" id="vault-unlocked" hidden>
+              <div class="vault-unlocked-head">
+                <div class="vault-unlocked-title">
+                  <div class="icon-badge icon-badge-green"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg></div>
+                  <div>
+                    <div class="vault-title-row">
+                      <h2>Your encrypted vault</h2>
+                      <span class="chip chip-live" id="vault-state-chip">Unlocked</span>
+                    </div>
+                    <p>Decrypted only in this tab’s memory. Leaving the vault, locking it, or closing the tab clears the key.</p>
+                  </div>
+                </div>
+                <div class="vault-head-actions">
+                  <button class="btn btn-primary btn-sm" id="vault-add-btn" type="button">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>
+                    Add password
+                  </button>
+                  <button class="btn btn-ghost btn-sm" id="vault-lock-btn" type="button" hidden>
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-lock"/></svg>
+                    Lock vault
+                  </button>
+                </div>
+              </div>
+
+              <div class="vault-toolbar">
+                <label class="sr-only" for="vault-search">Search saved passwords</label>
+                <div class="vault-search">
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"/></svg>
+                  <input id="vault-search" type="search" placeholder="Search site or username…"
+                         autocomplete="off" spellcheck="false">
+                </div>
+                <span class="vault-count-chip"><strong class="mono" id="vault-count">0</strong> saved</span>
+              </div>
+
+              <!-- Add / edit entry form (revealed by the controller) -->
+              <div class="vault-entry-form-wrap" id="vault-entry-form-wrap" hidden>
+                <form class="vault-entry-form" id="vault-entry-form" novalidate>
+                  <div class="vault-entry-form-head">
+                    <h3 id="vault-entry-heading">Add a password</h3>
+                    <p>Encrypted locally with your vault key before it touches browser storage.</p>
+                  </div>
+
+                  <input type="hidden" id="vault-entry-id" value="">
+
+                  <div class="vault-form-grid">
+                    <div class="vault-field">
+                      <label for="vault-site">Site or service <span aria-hidden="true">*</span></label>
+                      <input class="vault-input" id="vault-site" type="text" maxlength="120"
+                             autocomplete="off" placeholder="e.g. GitHub, bank, work email">
+                    </div>
+                    <div class="vault-field">
+                      <label for="vault-username">Username or email</label>
+                      <input class="vault-input" id="vault-username" type="text" maxlength="200"
+                             autocomplete="off" placeholder="Optional">
+                    </div>
+                    <div class="vault-field vault-field-wide">
+                      <label for="vault-password">Password <span aria-hidden="true">*</span></label>
+                      <div class="password-field vault-password-field">
+                        <span class="field-icon" aria-hidden="true">
+                          <svg class="icon" aria-hidden="true"><use href="#i-key"/></svg>
+                        </span>
+                        <input id="vault-password" type="password" maxlength="512"
+                               autocomplete="new-password" autocapitalize="off" spellcheck="false"
+                               placeholder="Paste or type the password">
+                        <button class="icon-btn" id="vault-password-toggle" type="button"
+                                data-toggle-password="vault-password" aria-label="Show password" aria-pressed="false"
+                                title="Show / hide password">
+                          <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+                        </button>
+                      </div>
+                    </div>
+                    <div class="vault-field vault-field-wide">
+                      <label for="vault-notes">Notes</label>
+                      <textarea class="vault-input vault-textarea" id="vault-notes" rows="2" maxlength="500"
+                                placeholder="Optional account notes — encrypted with the entry"></textarea>
+                    </div>
+                  </div>
+
+                  <p class="vault-error" id="vault-entry-error" role="alert" hidden></p>
+
+                  <div class="vault-form-actions">
+                    <button class="btn btn-ghost" id="vault-cancel-edit" type="button">Cancel</button>
+                    <button class="btn btn-primary" id="vault-save-entry" type="submit">
+                      <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+                      Encrypt &amp; save
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="vault-empty" id="vault-empty" hidden>
+                <div class="vault-empty-icon" aria-hidden="true">
+                  <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+                </div>
+                <strong id="vault-empty-title">No passwords saved yet.</strong>
+                <p id="vault-empty-copy">Add a generated or analyzed password. It will be encrypted in this browser before it is stored.</p>
+                <button class="btn btn-primary btn-sm" id="vault-empty-add-btn" type="button">
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-plus"/></svg>
+                  Add your first password
+                </button>
+              </div>
+
+              <div class="vault-list" id="vault-list" aria-live="polite"></div>
+
+              <div class="vault-danger-zone">
+                <div>
+                  <strong>Erase this vault</strong>
+                  <p>Deletes the encrypted blob and every saved password from this browser. There is no server copy or backup.</p>
+                </div>
+                <button class="btn btn-ghost vault-danger-btn" id="vault-erase-btn" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>
+                  Erase vault
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ==================================================================
+           VIEW: AWARENESS HUB (#/awareness)
+           ================================================================== -->
+      <section class="view" id="view-awareness" data-view="awareness" aria-label="Cyber security awareness guide" hidden>
+        <section class="page-hero awareness-hero">
+          <div class="container">
+            <div class="page-hero-grid">
+              <div>
+                <span class="eyebrow"><span class="pulse-dot"></span> 04 / Awareness Hub · Field guide</span>
+                <h1>Know the attack.<br><span class="text-gradient">Break the pattern.</span></h1>
+                <p class="lede">
+                  Attackers rarely “hack” a password one guess at a time. They exploit probability,
+                  human habits, and data leaked from other services. Understanding the four plays below
+                  is the fastest way to make yourself a much harder target.
+                </p>
+                <div class="hero-actions">
+                  <a class="btn btn-primary" href="#/awareness#attacks">
+                    <svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>
+                    Explore the attacks
+                  </a>
+                  <a class="btn btn-ghost" href="#/awareness#defenses">
+                    Jump to defenses
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+                  </a>
+                </div>
+              </div>
+
+              <div class="awareness-hero-card">
+                <div class="intel-card-head">
+                  <span class="intel-live"><span class="status-dot"></span> Threat model in one line</span>
+                  <span class="mono intel-version">/guide</span>
+                </div>
+                <blockquote>
+                  “The goal isn't to memorize a clever password. It's to make every account's
+                  password <em>unique</em>, <em>long</em>, and <em>unpredictable</em> — and to add a
+                  second lock that a password alone can't open.”
+                </blockquote>
+                <div class="awareness-mini-stats">
+                  <div><strong>1</strong><span>unique password per account</span></div>
+                  <div><strong>12+</strong><span>characters minimum</span></div>
+                  <div><strong>2FA</strong><span>on email, banking, work</span></div>
+                </div>
+              </div>
+            </div>
+
+            <nav class="hub-subnav" aria-label="Awareness hub sections">
+              <a href="#/awareness#attacks"><span class="mono">01</span> Attack playbook</a>
+              <a href="#/awareness#myths"><span class="mono">02</span> Myth vs reality</a>
+              <a href="#/awareness#defenses"><span class="mono">03</span> Defenses that work</a>
+              <a href="#/awareness#phishing"><span class="mono">04</span> Spot the phish</a>
+              <a href="#/awareness#privacy"><span class="mono">05</span> Privacy model</a>
+            </nav>
+          </div>
+        </section>
+
+        <!-- 01 ATTACKS -->
+        <section class="section" id="attacks">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <span class="eyebrow">01 / Attack playbook</span>
+                <h2>Four ways passwords fall.</h2>
+                <p>Different attacks, one common dependency: a secret that is short, predictable, or reused.</p>
+              </div>
+              <div class="section-note">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-target"/></svg>
+                <span>Each card ends with the defense that breaks it.</span>
+              </div>
+            </div>
+
+            <div class="attack-grid">
+              <article class="panel attack-card attack-rose">
+                <div class="attack-head">
+                  <span class="attack-number mono">01</span>
+                  <div class="attack-icon"><svg class="icon" aria-hidden="true"><use href="#i-zap"/></svg></div>
+                  <span class="chip chip-rose">Automated guessing</span>
+                </div>
+                <h3>Brute force</h3>
+                <p class="attack-summary">
+                  Software tries every possible combination of characters until one works. Modern GPUs
+                  can test roughly <strong>100 billion guesses per second</strong> against fast, unsalted
+                  hashes — the benchmark PassGuard uses for its crack-time estimate.
+                </p>
+                <div class="attack-detail">
+                  <h4>Why it works</h4>
+                  <p>Short passwords sit in a tiny search space. Every extra character multiplies the work; adding an entire category multiplies it again.</p>
+                </div>
+                <div class="attack-detail defense">
+                  <h4>Break it</h4>
+                  <p>Use longer secrets (16+ characters for important accounts) and let the service rate-limit and lock out repeated failures.</p>
+                </div>
+                <div class="attack-foot">
+                  <span class="mono">8 chars · lowercase</span>
+                  <span class="attack-arrow" aria-hidden="true">→</span>
+                  <span class="mono attack-weak">cracked quickly</span>
+                </div>
+              </article>
+
+              <article class="panel attack-card attack-amber">
+                <div class="attack-head">
+                  <span class="attack-number mono">02</span>
+                  <div class="attack-icon"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></div>
+                  <span class="chip chip-amber">Smart guessing</span>
+                </div>
+                <h3>Dictionary attacks</h3>
+                <p class="attack-summary">
+                  Instead of random strings, attackers work through leaked password lists, common words,
+                  names, dates, sports teams, and years — then apply “mutations” like
+                  <code>P@ssw0rd1!</code>, <code>Summer2026</code>, or <code>admin123</code>.
+                </p>
+                <div class="attack-detail">
+                  <h4>Why it works</h4>
+                  <p>Humans follow recipes. Substituting <code>a → @</code> or appending a year feels clever, but cracking tools already have those rules built in.</p>
+                </div>
+                <div class="attack-detail defense">
+                  <h4>Break it</h4>
+                  <p>Avoid dictionary words, names, and years entirely. If you use a passphrase, make it a random combination of unrelated words — not a quote or sentence.</p>
+                </div>
+                <div class="attack-foot">
+                  <span class="mono">P@ssw0rd2026!</span>
+                  <span class="attack-arrow" aria-hidden="true">→</span>
+                  <span class="mono attack-weak">mutated in milliseconds</span>
+                </div>
+              </article>
+
+              <article class="panel attack-card attack-violet">
+                <div class="attack-head">
+                  <span class="attack-number mono">03</span>
+                  <div class="attack-icon"><svg class="icon" aria-hidden="true"><use href="#i-repeat"/></svg></div>
+                  <span class="chip chip-violet">Reuse exploitation</span>
+                </div>
+                <h3>Credential stuffing</h3>
+                <p class="attack-summary">
+                  A breach at one company leaks email-and-password pairs. Bots then replay those same
+                  credentials against hundreds of other sites — banking, retail, social media, cloud
+                  services — looking for accounts that reused them.
+                </p>
+                <div class="attack-detail">
+                  <h4>Why it works</h4>
+                  <p>It requires no cracking at all. If 50 sites share one password, one breach becomes 50 compromised accounts, and the success rate is high enough to be profitable.</p>
+                </div>
+                <div class="attack-detail defense">
+                  <h4>Break it</h4>
+                  <p>Give every account a unique password, check whether yours has appeared in a breach, and turn on MFA so a stolen password isn't enough.</p>
+                </div>
+                <div class="attack-foot">
+                  <span class="mono">one reused password</span>
+                  <span class="attack-arrow" aria-hidden="true">→</span>
+                  <span class="mono attack-weak">many doors open</span>
+                </div>
+              </article>
+
+              <article class="panel attack-card attack-cyan">
+                <div class="attack-head">
+                  <span class="attack-number mono">04</span>
+                  <div class="attack-icon"><svg class="icon" aria-hidden="true"><use href="#i-mail"/></svg></div>
+                  <span class="chip chip-cyan">Human manipulation</span>
+                </div>
+                <h3>Phishing</h3>
+                <p class="attack-summary">
+                  A convincing message, SMS, or call pressures you into clicking a link and entering your
+                  password on a fake login page — or into approving a push notification you didn't
+                  initiate. No cracking required.
+                </p>
+                <div class="attack-detail">
+                  <h4>Why it works</h4>
+                  <p>Urgency, fear, and authority override caution. Fake pages can look pixel-perfect, and “MFA fatigue” attacks spam approval prompts until someone taps accept.</p>
+                </div>
+                <div class="attack-detail defense">
+                  <h4>Break it</h4>
+                  <p>Verify the domain before typing, never approve a push you didn't request, and prefer passkeys or hardware security keys which can't be phished.</p>
+                </div>
+                <div class="attack-foot">
+                  <span class="mono">urgent email + lookalike link</span>
+                  <span class="attack-arrow" aria-hidden="true">→</span>
+                  <span class="mono attack-weak">credential harvested</span>
+                </div>
+              </article>
+            </div>
+
+            <div class="attack-flow" aria-label="Credential attack kill chain">
+              <div class="flow-step"><span class="flow-num mono">A</span><strong>Obtain</strong><span>Leak, phishing, or guessing</span></div>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <div class="flow-step"><span class="flow-num mono">B</span><strong>Replay</strong><span>Try the credential everywhere</span></div>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <div class="flow-step"><span class="flow-num mono">C</span><strong>Expand</strong><span>Reset passwords, enroll devices</span></div>
+              <span class="flow-arrow" aria-hidden="true">→</span>
+              <div class="flow-step flow-step-alert"><span class="flow-num mono">D</span><strong>Monetize</strong><span>Fraud, ransomware, resale</span></div>
+              <div class="flow-break"><svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield-check"/></svg><span>MFA + unique passwords break the chain between A and B.</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02 MYTHS -->
+        <section class="section section-alt" id="myths">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <span class="eyebrow">02 / Myth vs reality</span>
+                <h2>Old advice that needs retiring.</h2>
+                <p>Some password rules feel secure but barely move the needle. Here's what the data says instead.</p>
+              </div>
+            </div>
+            <div class="myth-grid">
+              <article class="myth-card">
+                <div class="myth-side myth-wrong">
+                  <span class="myth-tag">Myth</span>
+                  <p>“Just add a <code>!</code> and a number to a word and it's secure.”</p>
+                </div>
+                <div class="myth-side myth-right">
+                  <span class="myth-tag">Reality</span>
+                  <p>Mutation rules are built into cracking tools. <code>Summer2026!</code> is cracked faster than a random 4-word passphrase — and PassGuard's analyzer flags it immediately.</p>
+                </div>
+              </article>
+              <article class="myth-card">
+                <div class="myth-side myth-wrong">
+                  <span class="myth-tag">Myth</span>
+                  <p>“Password managers are a single point of failure, so I remember mine instead.”</p>
+                </div>
+                <div class="myth-side myth-right">
+                  <span class="myth-tag">Reality</span>
+                  <p>Human memory forces reuse and weak patterns across dozens of accounts. A reputable password manager replaces that widespread risk with one strong, audited, locally encrypted vault.</p>
+                </div>
+              </article>
+              <article class="myth-card">
+                <div class="myth-side myth-wrong">
+                  <span class="myth-tag">Myth</span>
+                  <p>“MFA makes a weak password safe, so I don't need to change it.”</p>
+                </div>
+                <div class="myth-side myth-right">
+                  <span class="myth-tag">Reality</span>
+                  <p>MFA is essential, but SMS codes can be intercepted and push prompts can be fatigued. A unique password plus phishing-resistant MFA is the layered answer.</p>
+                </div>
+              </article>
+              <article class="myth-card">
+                <div class="myth-side myth-wrong">
+                  <span class="myth-tag">Myth</span>
+                  <p>“If I wasn't hacked, my password isn't in a breach.”</p>
+                </div>
+                <div class="myth-side myth-right">
+                  <span class="myth-tag">Reality</span>
+                  <p>Breaches are often discovered months or years after the fact and resold. Check your passwords against breach corpora — PassGuard does this without sending your password.</p>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03 DEFENSES -->
+        <section class="section" id="defenses">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <span class="eyebrow">03 / Defenses that work</span>
+                <h2>Five habits, dramatically less risk.</h2>
+                <p>You don't need perfect security. You need to be meaningfully harder to attack than the next account.</p>
+              </div>
+              <div class="section-note">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield-check"/></svg>
+                <span>Start with email and banking — then work outward.</span>
+              </div>
+            </div>
+
+            <div class="defense-grid">
+              <article class="panel defense-card defense-featured">
+                <div class="defense-icon"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></div>
+                <span class="eyebrow">Priority 01</span>
+                <h3>Use a password manager</h3>
+                <p>
+                  A password manager generates random passwords, remembers them for you, and fills them
+                  only on the correct domain. That makes unique passwords practical across every account.
+                </p>
+                <ul class="tick-list">
+                  <li>Use one long, unique passphrase to unlock the vault</li>
+                  <li>Enable MFA on the vault itself</li>
+                  <li>Keep encrypted backups / recovery codes offline</li>
+                  <li>Prefer audited, reputable managers over random browser extensions</li>
+                </ul>
+              </article>
+
+              <article class="panel defense-card">
+                <div class="defense-icon defense-icon-cyan"><svg class="icon" aria-hidden="true"><use href="#i-fingerprint"/></svg></div>
+                <span class="eyebrow">Priority 02</span>
+                <h3>Turn on MFA everywhere</h3>
+                <p>A stolen password becomes far less useful when a second factor is required. Strength matters:</p>
+                <div class="mfa-ladder">
+                  <div class="mfa-tier mfa-low"><span class="mfa-dot"></span><div><strong>SMS / email codes</strong><span>Better than nothing · vulnerable to SIM swap and phishing</span></div></div>
+                  <div class="mfa-tier mfa-mid"><span class="mfa-dot"></span><div><strong>Authenticator app / push</strong><span>Strong · watch out for push fatigue</span></div></div>
+                  <div class="mfa-tier mfa-high"><span class="mfa-dot"></span><div><strong>Passkeys / hardware keys</strong><span>Phishing-resistant · bound to the real site</span></div></div>
+                </div>
+              </article>
+
+              <article class="panel defense-card">
+                <div class="defense-icon defense-icon-violet"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></div>
+                <span class="eyebrow">Priority 03</span>
+                <h3>Go long: passphrases win</h3>
+                <p>
+                  Length beats clever complexity. A randomly generated 5-word passphrase such as
+                  <code>Correct-Horse-Battery-Staple-92!</code> is easier to type and far harder to brute-force
+                  than a short string of symbols.
+                </p>
+                <ul class="tick-list">
+                  <li>Aim for 12+ characters on everyday accounts, 16+ on critical ones</li>
+                  <li>Let a generator pick the words — don't compose a sentence</li>
+                  <li>Use PassGuard's <a href="#/generator">passphrase generator</a></li>
+                </ul>
+              </article>
+
+              <article class="panel defense-card">
+                <div class="defense-icon defense-icon-green"><svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg></div>
+                <span class="eyebrow">Priority 04</span>
+                <h3>Make every password unique</h3>
+                <p>
+                  One unique password per account means a breach at one service can't be replayed against
+                  another. This single habit defeats credential stuffing almost entirely.
+                </p>
+                <ul class="tick-list">
+                  <li>Never reuse your email, bank, or work password anywhere else</li>
+                  <li>Change reused passwords on the most valuable accounts first</li>
+                  <li>Don't recycle old passwords with a new number on the end</li>
+                </ul>
+              </article>
+
+              <article class="panel defense-card">
+                <div class="defense-icon defense-icon-amber"><svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg></div>
+                <span class="eyebrow">Priority 05</span>
+                <h3>Monitor and respond</h3>
+                <p>
+                  Check whether your credentials appear in known breaches, and act quickly when a service
+                  you use announces one.
+                </p>
+                <ul class="tick-list">
+                  <li>Run a <a href="#/analyzer#analyzer">k-Anonymity breach check</a> on important passwords</li>
+                  <li>If a password shows up as breached, replace it everywhere it was used</li>
+                  <li>Review active sessions and connected apps after a breach notice</li>
+                </ul>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 PHISHING -->
+        <section class="section section-alt" id="phishing">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <span class="eyebrow">04 / Spot the phish</span>
+                <h2>The login page was fake. The password was real.</h2>
+                <p>Phishing bypasses cracking entirely by asking you nicely — or scaring you. Here are the tells.</p>
+              </div>
+              <div class="section-note">
+                <svg class="icon icon-sm" aria-hidden="true"><use href="#i-mail"/></svg>
+                <span>Hover before you click. Type URLs yourself when in doubt.</span>
+              </div>
+            </div>
+
+            <div class="phish-grid">
+              <div class="phish-email" role="group" aria-label="Example phishing email with numbered red flags">
+                <div class="email-chrome">
+                  <span class="chrome-dot"></span><span class="chrome-dot"></span><span class="chrome-dot"></span>
+                  <span class="email-chrome-title">Inbox · 1 new message</span>
+                </div>
+                <div class="email-meta">
+                  <div class="email-row">
+                    <span class="email-label">From</span>
+                    <span class="email-from">Security Alert &lt;security@paypa1-verify.help&gt;</span>
+                    <span class="flag" aria-label="Red flag 1">1</span>
+                  </div>
+                  <div class="email-row">
+                    <span class="email-label">To</span>
+                    <span>you@example.com</span>
+                  </div>
+                  <div class="email-row">
+                    <span class="email-label">Subject</span>
+                    <span class="email-subject">URGENT: Your account will be suspended in 24 hours</span>
+                    <span class="flag" aria-label="Red flag 2">2</span>
+                  </div>
+                </div>
+                <div class="email-body">
+                  <p>Dear Customer,</p>
+                  <p>
+                    We detected unusual activity on your account. To avoid permanent suspension, you must
+                    verify your identity immediately.
+                  </p>
+                  <p class="email-button-row">
+                    <span class="email-fake-button">Verify My Account Now</span>
+                    <span class="flag" aria-label="Red flag 3">3</span>
+                  </p>
+                  <p class="email-url">https://paypa1-verify.help/login-confirm?id=8841</p>
+                  <p class="email-signoff">Enter your full password and one-time code to continue.<span class="flag" aria-label="Red flag 4">4</span></p>
+                  <p class="email-signoff">Thanks,<br><em>PayPal Security Team</em><span class="flag" aria-label="Red flag 5">5</span></p>
+                </div>
+              </div>
+
+              <div class="phish-flags">
+                <h3 class="phish-flags-title">Five tells in one message</h3>
+                <ol class="flag-list">
+                  <li>
+                    <span class="flag">1</span>
+                    <div><strong>Lookalike sender domain</strong><p><code>paypa1-verify.help</code> uses a digit <code>1</code> and an unrelated domain. The real domain is <code>paypal.com</code>.</p></div>
+                  </li>
+                  <li>
+                    <span class="flag">2</span>
+                    <div><strong>Manufactured urgency</strong><p>A 24-hour deadline is designed to stop you from pausing and verifying through a trusted channel.</p></div>
+                  </li>
+                  <li>
+                    <span class="flag">3</span>
+                    <div><strong>Generic greeting + link to verify</strong><p>“Dear Customer” and a button that asks you to log in are classic harvesting patterns. Open the site directly instead.</p></div>
+                  </li>
+                  <li>
+                    <span class="flag">4</span>
+                    <div><strong>It asks for a one-time code</strong><p>No legitimate service asks you to share an MFA code. Entering it on a fake page hands over the second factor too.</p></div>
+                  </li>
+                  <li>
+                    <span class="flag">5</span>
+                    <div><strong>Generic signature, polished tone</strong><p>Branding is easy to copy. Trust the address bar, not the logo — and check the domain carefully.</p></div>
+                  </li>
+                </ol>
+                <div class="phish-tip">
+                  <svg class="icon icon-sm" aria-hidden="true"><use href="#i-shield-check"/></svg>
+                  <p><strong>Passkeys and security keys can't be phished.</strong> They only release credentials to the legitimate domain, so a lookalike site gets nothing.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="redflag-strip">
+              <span><svg class="icon icon-xs" aria-hidden="true"><use href="#i-alert"/></svg> Unexpected message</span>
+              <span><svg class="icon icon-xs" aria-hidden="true"><use href="#i-clock"/></svg> Artificial deadline</span>
+              <span><svg class="icon icon-xs" aria-hidden="true"><use href="#i-link"/></svg> Mismatched link domain</span>
+              <span><svg class="icon icon-xs" aria-hidden="true"><use href="#i-mail"/></svg> Generic greeting</span>
+              <span><svg class="icon icon-xs" aria-hidden="true"><use href="#i-lock"/></svg> Asks for password or OTP</span>
+              <span><svg class="icon icon-xs" aria-hidden="true"><use href="#i-alert"/></svg> Unexpected MFA push</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 05 PRIVACY MODEL (id="privacy" belongs to this view) -->
+        <section class="section" id="privacy">
+          <div class="container">
+            <div class="section-head">
+              <div>
+                <span class="eyebrow">05 / Privacy model</span>
+                <h2>Security tools shouldn't create new risk.</h2>
+                <p>A password checker sees the most sensitive string you own. PassGuard is built so it never needs to keep it.</p>
+              </div>
+            </div>
+
+            <div class="privacy-model-grid">
+              <article class="panel privacy-model-card">
+                <div class="icon-badge"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg></div>
+                <h3>Analysis stays on your device</h3>
+                <p>Strength scoring, entropy, dictionary checks, sequence detection, and crack-time estimates all run in browser JavaScript. Type anything you like — no password is posted to PassGuard's server by the analyzer.</p>
+              </article>
+
+              <article class="panel privacy-model-card">
+                <div class="icon-badge icon-badge-violet"><svg class="icon" aria-hidden="true"><use href="#i-fingerprint"/></svg></div>
+                <h3>k-Anonymity, not “send us your password”</h3>
+                <p>For breach checks, your browser computes SHA-1 locally and sends only the first <strong>5 hex characters</strong> to the Pwned Passwords range API. Around a million hashes share that prefix. The returned suffix list is compared locally — the full hash never leaves.</p>
+                <div class="k-anon-flow" aria-hidden="true">
+                  <span class="k-anon-step">password</span><span class="k-anon-arrow">→</span>
+                  <span class="k-anon-step k-anon-local">SHA-1 local</span><span class="k-anon-arrow">→</span>
+                  <span class="k-anon-step k-anon-sent">5-char prefix</span><span class="k-anon-arrow">→</span>
+                  <span class="k-anon-step">match suffix locally</span>
+                </div>
+              </article>
+
+              <article class="panel privacy-model-card">
+                <div class="icon-badge icon-badge-green"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg></div>
+                <h3>Encrypted, browser-local vault</h3>
+                <p>Passwords you save to the vault are encrypted with AES-256-GCM under a key derived from your master password (PBKDF2-SHA256, 310,000 iterations). Only ciphertext is kept in this browser's localStorage. The master password is never stored, and leaving the vault clears the key from memory.</p>
+                <a class="text-link" href="#/vault">Open the encrypted vault <svg class="icon icon-xs" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+              </article>
+
+              <article class="panel privacy-model-card">
+                <div class="icon-badge icon-badge-amber"><svg class="icon" aria-hidden="true"><use href="#i-database"/></svg></div>
+                <h3>Anonymized audit metadata, kept locally</h3>
+                <p>If you explicitly log an audit, only a timestamp, rating, score, entropy estimate, character length, breach status, and source are saved in this browser's localStorage. There is no server-side database, no password or hash field, and nothing is transmitted to log it.</p>
+                <a class="text-link" href="#/dashboard">Inspect the local dashboard <svg class="icon icon-xs" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+              </article>
+
+              <article class="panel privacy-model-card">
+                <div class="icon-badge"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></div>
+                <h3>Hardened by default</h3>
+                <p>Strict Content Security Policy, no third-party scripts, no CDN dependencies, no analytics, no cookies, and no raw-password logging. Outbound requests are limited to the breach range API and only when you analyze a password.</p>
+                <span class="chip chip-muted">Zero cookies · zero trackers</span>
+              </article>
+            </div>
+
+            <div class="compare-grid">
+              <div class="compare-card compare-leaves">
+                <h4><svg class="icon icon-sm" aria-hidden="true"><use href="#i-globe"/></svg> What can leave your device</h4>
+                <ul>
+                  <li>A 5-character SHA-1 hash prefix during a breach check</li>
+                  <li>That prefix may pass through PassGuard's stateless HIBP proxy if direct access to the breach API fails</li>
+                </ul>
+              </div>
+              <div class="compare-card compare-never">
+                <h4><svg class="icon icon-sm" aria-hidden="true"><use href="#i-lock"/></svg> What never leaves or gets stored on a server</h4>
+                <ul>
+                  <li>Your password or passphrase</li>
+                  <li>The full SHA-1 hash or any other password hash</li>
+                  <li>Saved vault entries in readable form — only AES-256-GCM ciphertext stays in this browser</li>
+                  <li>Activity metadata and clipboard contents</li>
+                  <li>Cookies, fingerprints, or third-party analytics</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section section-cta">
+          <div class="container">
+            <div class="cta-band">
+              <div class="cta-copy">
+                <span class="eyebrow">Put it into practice</span>
+                <h2>Now test what you've learned.</h2>
+                <p>Run a password through the analyzer, generate a stronger replacement, and optionally save it to your encrypted vault or log metadata to your local dashboard.</p>
+              </div>
+              <div class="cta-actions">
+                <a class="btn btn-primary btn-lg" href="#/analyzer#analyzer">
+                  <svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg>
+                  Open the analyzer
+                </a>
+                <a class="btn btn-ghost btn-lg" href="#/generator">
+                  <svg class="icon" aria-hidden="true"><use href="#i-key"/></svg>
+                  Generate a password
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- ==================================================================
+           VIEW: LOCAL ACTIVITY DASHBOARD (#/dashboard)
+           ================================================================== -->
+      <section class="view" id="view-dashboard" data-view="dashboard" aria-label="Local activity dashboard" hidden>
+        <section class="page-hero">
+          <div class="container">
+            <div class="page-hero-grid">
+              <div>
+                <span class="eyebrow"><span class="pulse-dot"></span> 05 / Local analytics</span>
+                <h1>The audit trail, <span class="text-gradient">without the secrets.</span></h1>
+                <p class="lede">
+                  Every chart and row below is built from metadata stored in this browser only — rating,
+                  entropy, length, breach status, source, and a timestamp. No password, hash, or salt is
+                  ever recorded or sent to the server.
+                </p>
+              </div>
+              <div class="page-hero-actions">
+                <button class="btn btn-secondary" id="refresh-dashboard" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg>
+                  Refresh data
+                </button>
+                <button class="btn btn-ghost" id="export-audits" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+                  Export CSV
+                </button>
+                <button class="btn btn-ghost vault-danger-btn" id="clear-log-btn" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg>
+                  Clear log
+                </button>
+              </div>
+            </div>
+
+            <div class="privacy-banner">
+              <div class="privacy-banner-icon">
+                <svg class="icon" aria-hidden="true"><use href="#i-shield-check"/></svg>
+              </div>
+              <div class="privacy-banner-copy">
+                <strong>Metadata-only by construction — and browser-local</strong>
+                <p>
+                  Records live in <code>localStorage["passguard.activity.v1"]</code>. There is no server-side
+                  database and no field that can hold a password or password hash. Clearing this log never
+                  touches your encrypted vault.
+                </p>
+              </div>
+              <div class="privacy-banner-tags">
+                <span class="schema-tag">score</span>
+                <span class="schema-tag">entropy</span>
+                <span class="schema-tag">length</span>
+                <span class="schema-tag">breach_status</span>
+                <span class="schema-tag">source</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section dashboard-section">
+          <div class="container">
+            <!-- KPI CARDS -->
+            <div class="kpi-grid">
+              <article class="panel kpi-card">
+                <div class="kpi-top">
+                  <span class="kpi-icon kpi-icon-cyan"><svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg></span>
+                  <span class="chip chip-muted">This browser</span>
+                </div>
+                <span class="kpi-label">Audits logged</span>
+                <strong class="kpi-value" id="stat-total">0</strong>
+                <span class="kpi-sub" id="stat-total-sub">Stored only in this browser</span>
+                <div class="kpi-spark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+              </article>
+
+              <article class="panel kpi-card">
+                <div class="kpi-top">
+                  <span class="kpi-icon kpi-icon-violet"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg></span>
+                  <span class="chip chip-muted">Mean</span>
+                </div>
+                <span class="kpi-label">Average entropy</span>
+                <strong class="kpi-value"><span id="stat-entropy">0.0</span><small>bits</small></strong>
+                <span class="kpi-sub">Average score <span id="stat-avg-score">0.0</span> / 100</span>
+                <div class="entropy-meter" aria-hidden="true"><span id="entropy-meter-fill" style="width: 0%"></span></div>
+              </article>
+
+              <article class="panel kpi-card">
+                <div class="kpi-top">
+                  <span class="kpi-icon kpi-icon-rose"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg></span>
+                  <span class="chip chip-weak">Risk share</span>
+                </div>
+                <span class="kpi-label">Rated weak</span>
+                <strong class="kpi-value"><span id="stat-weak-pct">0.0</span><small>%</small></strong>
+                <span class="kpi-sub"><span id="stat-weak-count">0</span> very weak or weak · <span id="stat-strong-pct">0.0</span>% strong</span>
+                <div class="weak-bar" aria-hidden="true">
+                  <span class="weak-bar-weak" id="weak-bar-weak" style="width: 0%"></span>
+                  <span class="weak-bar-fair" id="weak-bar-fair" style="width: 0%"></span>
+                  <span class="weak-bar-strong" id="weak-bar-strong" style="width: 0%"></span>
+                </div>
+              </article>
+
+              <article class="panel kpi-card">
+                <div class="kpi-top">
+                  <span class="kpi-icon kpi-icon-amber"><svg class="icon" aria-hidden="true"><use href="#i-fingerprint"/></svg></span>
+                  <span class="chip chip-muted">HIBP</span>
+                </div>
+                <span class="kpi-label">Breach matches</span>
+                <strong class="kpi-value" id="stat-breached">0</strong>
+                <span class="kpi-sub"><span id="stat-breach-pct">0.0</span>% of logged passwords appeared in a breach</span>
+                <div class="kpi-sub kpi-sub-muted">
+                  <svg class="icon icon-xs" aria-hidden="true"><use href="#i-lock"/></svg>
+                  k-Anonymity lookups only
+                </div>
+              </article>
+            </div>
+
+            <!-- CHARTS -->
+            <div class="charts-grid">
+              <article class="panel chart-panel">
+                <div class="panel-head compact">
+                  <div>
+                    <h3>Strength distribution</h3>
+                    <p>Weak, fair, and strong share of every logged audit.</p>
+                  </div>
+                  <span class="chip chip-live"><span class="status-dot"></span> Browser-local</span>
+                </div>
+                <div class="donut-layout">
+                  <div class="donut-wrap">
+                    <canvas id="rating-chart" width="360" height="360" role="img"
+                            aria-label="Doughnut chart showing weak, fair, and strong password share"></canvas>
+                    <div class="donut-center">
+                      <strong id="donut-total">0</strong>
+                      <span>audits</span>
+                    </div>
+                  </div>
+                  <ul class="chart-legend">
+                    <li>
+                      <span class="legend-swatch legend-weak" aria-hidden="true"></span>
+                      <span class="legend-copy"><strong>Weak</strong><span>Very Weak + Weak</span></span>
+                      <span class="legend-value"><strong id="legend-weak">0.0%</strong><span id="legend-weak-count">0</span></span>
+                    </li>
+                    <li>
+                      <span class="legend-swatch legend-fair" aria-hidden="true"></span>
+                      <span class="legend-copy"><strong>Fair</strong><span>Needs improvement</span></span>
+                      <span class="legend-value"><strong id="legend-fair">0.0%</strong><span id="legend-fair-count">0</span></span>
+                    </li>
+                    <li>
+                      <span class="legend-swatch legend-strong" aria-hidden="true"></span>
+                      <span class="legend-copy"><strong>Strong</strong><span>Strong + Very Strong</span></span>
+                      <span class="legend-value"><strong id="legend-strong">0.0%</strong><span id="legend-strong-count">0</span></span>
+                    </li>
+                  </ul>
+                </div>
+                <div class="chart-foot">
+                  <span>Strong passwords: <strong id="foot-strong">0</strong></span>
+                  <span>Weak passwords: <strong id="foot-weak">0</strong></span>
+                </div>
+              </article>
+
+              <article class="panel chart-panel">
+                <div class="panel-head compact">
+                  <div>
+                    <h3>Audit activity</h3>
+                    <p>Audits logged in this browser over the last 14 days.</p>
+                  </div>
+                  <span class="chip chip-muted" id="activity-range">14 days</span>
+                </div>
+                <div class="bar-chart-wrap">
+                  <canvas id="activity-chart" width="900" height="320" role="img"
+                          aria-label="Bar chart of audit activity over the last 14 days"></canvas>
+                </div>
+                <div class="chart-foot">
+                  <span>Peak day: <strong id="activity-peak">—</strong></span>
+                  <span>Total in window: <strong id="activity-total">—</strong></span>
+                </div>
+              </article>
+            </div>
+
+            <!-- RECENT AUDITS -->
+            <article class="panel table-panel">
+              <div class="panel-head table-head">
+                <div>
+                  <h3>Recent activity log</h3>
+                  <p>The 25 newest metadata-only records from this browser's localStorage.</p>
+                </div>
+                <div class="table-head-actions">
+                  <span class="chip chip-live"><span class="status-dot"></span> <span id="table-count">0</span> <span id="table-count-unit">records</span></span>
+                  <button class="btn btn-ghost btn-sm" id="refresh-table" type="button">
+                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-refresh"/></svg>
+                    Refresh
+                  </button>
+                </div>
+              </div>
+
+              <div class="table-scroll">
+                <table class="audit-table">
+                  <caption class="sr-only">Recent metadata-only password audits stored in this browser</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Timestamp</th>
+                      <th scope="col">Rating</th>
+                      <th scope="col">Score</th>
+                      <th scope="col">Entropy</th>
+                      <th scope="col">Length</th>
+                      <th scope="col">Breach status</th>
+                      <th scope="col">Source</th>
+                    </tr>
+                  </thead>
+                  <tbody id="audits-body">
+                    <tr class="empty-row">
+                      <td colspan="7">
+                        <div class="table-empty">
+                          <svg class="icon" aria-hidden="true"><use href="#i-database"/></svg>
+                          <strong>No audits logged yet.</strong>
+                          <span>Run an analysis and choose “Log audit locally” to create the first local record.</span>
+                          <a class="btn btn-primary btn-sm" href="#/analyzer#analyzer">Audit a password</a>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="table-foot">
+                <span>
+                  <svg class="icon icon-xs" aria-hidden="true"><use href="#i-lock"/></svg>
+                  Showing the 25 most recent records. The full log is capped at 500 records in this browser.
+                </span>
+                <button class="text-link text-link-button" id="export-audits-foot" type="button">
+                  Export full log
+                  <svg class="icon icon-xs" aria-hidden="true"><use href="#i-download"/></svg>
+                </button>
+              </div>
+            </article>
+
+            <!-- TRANSPARENCY -->
+            <div class="transparency-grid">
+              <article class="panel transparency-card">
+                <div class="panel-head compact">
+                  <div class="icon-badge icon-badge-green"><svg class="icon" aria-hidden="true"><use href="#i-database"/></svg></div>
+                  <div><h3>What this browser stores</h3><p>Coarse, non-reversible metadata in localStorage.</p></div>
+                </div>
+                <ul class="schema-list">
+                  <li><code>id</code><span>Random record identifier</span></li>
+                  <li><code>created_at</code><span>UTC timestamp</span></li>
+                  <li><code>rating</code><span>Very Weak → Very Strong</span></li>
+                  <li><code>score</code><span>0–100 strength score</span></li>
+                  <li><code>entropy</code><span>Estimated bits</span></li>
+                  <li><code>length</code><span>Character count</span></li>
+                  <li><code>breach_status</code><span>clean / pwned / unknown</span></li>
+                  <li><code>breach_count</code><span>Exposure count</span></li>
+                  <li><code>source</code><span>manual / generator</span></li>
+                </ul>
+              </article>
+
+              <article class="panel transparency-card danger-card">
+                <div class="panel-head compact">
+                  <div class="icon-badge icon-badge-rose"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg></div>
+                  <div><h3>What it can never store</h3><p>Not in the record format, not accepted by the client.</p></div>
+                </div>
+                <ul class="never-list">
+                  <li><span class="never-x">×</span><span>Raw passwords</span></li>
+                  <li><span class="never-x">×</span><span>Password hashes (SHA-1, SHA-256, bcrypt)</span></li>
+                  <li><span class="never-x">×</span><span>Salts, encryption keys, or vault plaintext</span></li>
+                  <li><span class="never-x">×</span><span>Keystroke timing or paste contents</span></li>
+                  <li><span class="never-x">×</span><span>Account identifiers or email addresses</span></li>
+                </ul>
+                <div class="code-block" aria-label="Local activity record format">
+                  <div class="code-block-head"><span>localStorage["passguard.activity.v1"]</span><span class="mono">browser-local</span></div>
+<pre><code>[
+  {
+    "id": "…",
+    "created_at": "2026-01-01T12:00:00.000Z",
+    "rating": "Strong",
+    "score": 78,
+    "entropy": 82.5,
+    "length": 20,
+    "breach_status": "clean",
+    "breach_count": 0,
+    "source": "generator"
+    // no password or hash field exists
+  }
+]</code></pre>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </section>
+    </div>
+    {% endif %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-shell">
+      <div class="footer-brand">
+        <a class="brand brand-footer" href="#/analyzer">
+          <span class="brand-mark">
+            <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+          </span>
+          <span class="brand-name">Pass<span>Guard</span></span>
+        </a>
+        <p>Privacy-first password hygiene for the real world.</p>
+        <span class="footer-privacy">
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#i-lock"/></svg>
+          No server-side database. No password logging. Ever.
+        </span>
+      </div>
+
+      <div class="footer-links">
+        <div>
+          <h3>Product</h3>
+          <a href="#/analyzer#analyzer">Strength analyzer</a>
+          <a href="#/generator">Generator</a>
+          <a href="#/vault">Encrypted vault</a>
+          <a href="#/dashboard">Local activity dashboard</a>
+        </div>
+        <div>
+          <h3>Learn</h3>
+          <a href="#/awareness#attacks">Attack types</a>
+          <a href="#/awareness#defenses">Defenses</a>
+          <a href="#/awareness#phishing">Phishing guide</a>
+        </div>
+        <div>
+          <h3>Trust</h3>
+          <a href="#/awareness#privacy">Privacy model</a>
+          <a href="#/analyzer#privacy-model">How local analysis works</a>
+          <a href="/health">Health check</a>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>© {{ current_year }} PassGuard. Built for cyber security awareness.</span>
+      <span class="footer-meta">
+        <span class="status-dot" aria-hidden="true"></span>
+        Local-first analysis · browser-local storage
+      </span>
+    </div>
+  </footer>
+
+  <div class="toast-stack" id="toast-stack" role="status" aria-live="polite"></div>
+  <div id="modal-root"></div>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/core.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/hibp.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/vault.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/activity.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/analyzer.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/wordlist.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/generator.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+</body>
+</html>

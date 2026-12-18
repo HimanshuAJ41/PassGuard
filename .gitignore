@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Local secrets / editor noise
+.env
+.env.*
+.vscode/
+.idea/
+*.log
+
+# Local database artifacts (PassGuard stores everything browser-side and
+# never creates a server-side database)
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
