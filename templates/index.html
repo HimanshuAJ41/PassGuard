@@ -89,10 +89,6 @@
         <a href="#/vault" class="nav-link" data-route-link="vault">Vault</a>
         <a href="#/awareness" class="nav-link" data-route-link="awareness">Awareness Hub</a>
         <a href="#/dashboard" class="nav-link" data-route-link="dashboard">Dashboard</a>
-        <a href="#/analyzer#analyzer" class="btn btn-sm btn-primary nav-cta">
-          <span>Audit a password</span>
-          <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-        </a>
       </nav>
     </div>
   </header>
@@ -554,19 +550,19 @@
                       <div class="switch-grid">
                         <label class="switch-row">
                           <span class="switch-copy"><span class="switch-title">Uppercase</span><span class="switch-desc">A–Z</span></span>
-                          <span class="switch"><input type="checkbox" id="opt-uppercase" checked><span class="switch-track"></span></span>
+                          <span class="switch"><input type="checkbox" id="opt-uppercase" aria-label="Include uppercase letters" checked><span class="switch-track"></span></span>
                         </label>
                         <label class="switch-row">
                           <span class="switch-copy"><span class="switch-title">Lowercase</span><span class="switch-desc">a–z</span></span>
-                          <span class="switch"><input type="checkbox" id="opt-lowercase" checked><span class="switch-track"></span></span>
+                          <span class="switch"><input type="checkbox" id="opt-lowercase" aria-label="Include lowercase letters" checked><span class="switch-track"></span></span>
                         </label>
                         <label class="switch-row">
                           <span class="switch-copy"><span class="switch-title">Numbers</span><span class="switch-desc">0–9</span></span>
-                          <span class="switch"><input type="checkbox" id="opt-numbers" checked><span class="switch-track"></span></span>
+                          <span class="switch"><input type="checkbox" id="opt-numbers" aria-label="Include numbers" checked><span class="switch-track"></span></span>
                         </label>
                         <label class="switch-row">
                           <span class="switch-copy"><span class="switch-title">Symbols</span><span class="switch-desc">! @ # $</span></span>
-                          <span class="switch"><input type="checkbox" id="opt-symbols" checked><span class="switch-track"></span></span>
+                          <span class="switch"><input type="checkbox" id="opt-symbols" aria-label="Include symbols" checked><span class="switch-track"></span></span>
                         </label>
                       </div>
                       <p class="setting-error" id="gen-category-error" role="alert" hidden>
@@ -580,7 +576,7 @@
                           <span class="switch-title">Exclude ambiguous characters</span>
                           <span class="switch-desc">Removes <code>0 O l 1 I</code> to prevent transcription mistakes</span>
                         </span>
-                        <span class="switch"><input type="checkbox" id="opt-exclude-ambiguous"><span class="switch-track"></span></span>
+                        <span class="switch"><input type="checkbox" id="opt-exclude-ambiguous" aria-label="Exclude ambiguous characters"><span class="switch-track"></span></span>
                       </label>
                     </div>
 
@@ -606,10 +602,10 @@
                     <div class="setting-block">
                       <span class="setting-title" id="separator-label">Separator</span>
                       <div class="segmented" role="radiogroup" aria-labelledby="separator-label">
-                        <label class="segment"><input type="radio" name="separator" value="-" checked><span>Hyphen -</span></label>
-                        <label class="segment"><input type="radio" name="separator" value="_"><span>Underscore _</span></label>
-                        <label class="segment"><input type="radio" name="separator" value="."><span>Dot .</span></label>
-                        <label class="segment"><input type="radio" name="separator" value=" "><span>Space</span></label>
+                        <label class="segment"><input type="radio" name="separator" value="-" aria-label="Hyphen separator" checked><span>Hyphen -</span></label>
+                        <label class="segment"><input type="radio" name="separator" value="_" aria-label="Underscore separator"><span>Underscore _</span></label>
+                        <label class="segment"><input type="radio" name="separator" value="." aria-label="Period separator"><span>Dot .</span></label>
+                        <label class="segment"><input type="radio" name="separator" value=" " aria-label="Space separator"><span>Space</span></label>
                       </div>
                     </div>
 
@@ -618,15 +614,15 @@
                       <div class="switch-grid">
                         <label class="switch-row">
                           <span class="switch-copy"><span class="switch-title">Capitalize words</span><span class="switch-desc">Correct-Horse-Battery</span></span>
-                          <span class="switch"><input type="checkbox" id="opt-capitalize" checked><span class="switch-track"></span></span>
+                          <span class="switch"><input type="checkbox" id="opt-capitalize" aria-label="Capitalize words" checked><span class="switch-track"></span></span>
                         </label>
                         <label class="switch-row">
                           <span class="switch-copy"><span class="switch-title">Append a number</span><span class="switch-desc">…-Staple-92</span></span>
-                          <span class="switch"><input type="checkbox" id="opt-append-number" checked><span class="switch-track"></span></span>
+                          <span class="switch"><input type="checkbox" id="opt-append-number" aria-label="Append number" checked><span class="switch-track"></span></span>
                         </label>
                         <label class="switch-row">
                           <span class="switch-copy"><span class="switch-title">Append a symbol</span><span class="switch-desc">…-92!</span></span>
-                          <span class="switch"><input type="checkbox" id="opt-append-symbol" checked><span class="switch-track"></span></span>
+                          <span class="switch"><input type="checkbox" id="opt-append-symbol" aria-label="Append symbol" checked><span class="switch-track"></span></span>
                         </label>
                       </div>
                     </div>
@@ -1169,7 +1165,7 @@
                 </p>
                 <div class="attack-detail">
                   <h4>Why it works</h4>
-                  <p>Urgency, fear, and authority override caution. Fake pages can look pixel-perfect, and “MFA fatigue” attacks spam approval prompts until someone taps accept.</p>
+                  <p>Urgency, fear, and authority override caution. Fake pages can look identical to the real site, and “MFA fatigue” attacks spam approval prompts until someone taps accept.</p>
                 </div>
                 <div class="attack-detail defense">
                   <h4>Break it</h4>
